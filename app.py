@@ -12,7 +12,8 @@ from screening.parser import parse_resumes
 from screening.scorer import score_all_resumes
 from screening.reporter import save_top_contacts
 
-app = Flask(__name__, static_folder="static")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app = Flask(__name__, static_folder=os.path.join(BASE_DIR, "static"))
 
 app.config["MAX_CONTENT_LENGTH"] = 16 * 1024 * 1024  # 16 MB upload limit
 
