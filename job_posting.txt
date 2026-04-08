@@ -1,0 +1,108 @@
+This AWS ProServe partner opportunity is sensitive and covered under NDA
+
+Response Deadlines:
+
+Please submit candidate resume(s) NLT Monday, 9 March 2026.
+ Number of Resources:  1 (Full Time DEVOPS Cloud Engineer)
+
+Work Location(s): -  IAD21 (Herndon, VA); Customer Site vic Springfield, VA; (90% Classified/10% Unclass/Remote)
+
+Anticipated Start: Monday, 23 March 2026
+
+Anticipated End: 31 July 2026 with expectation of mod/additional funding through 2027
+
+IC Green Badge Required? (Yes)
+
+Clearance Level Required - TS/SCI and ALREADY CLEARED with the Springfield, VA Customer
+
+Customer accounts required:
+
+Active customer accounts are required to include SBU, SECNET, COE & Privileged User Accounts (requiring DoD 8140 Compliance)
+
+Individual Requirements:
+
+Clearance: TS/SCI w/Poly
+Facility Access: Green Badge (can be provided as part of crossover), Company Issued Laptop
+ Description of Services/Responsibilities:
+
+-Design, implement, and maintain cloud-native infrastructure and deployment pipelines using Infrastructure as Code
+
+-Lead and architect scalable, secure, and resilient infrastructure solutions across multiple cloud environments
+
+-Build and optimize CI/CD pipelines for complex microservices architectures
+
+-Develop and maintain full-stack applications while ensuring operational excellence and reliability
+
+-Implement monitoring, logging, and alerting solutions for production systems
+
+-Drive security-first infrastructure design and implementation
+
+-Mentor team members on DevOps best practices and cloud-native technologies
+
+
+
+Basic Requirements/Skills (bulleted list)
+
+
+
+-TS/SCI with CI Poly required with current NGA eligibility and SBU/SECNet/COE accounts
+
+-Must be willing to work in SCIF daily or as needed, and participate in on-call rotation for production support as needed
+
+-5+ years of professional software engineering experience with significant DevOps focus
+
+-5+ years of experience with bash/python scripting
+
+-5+ years of experience with CI/CD tools and practices (GitHub Actions, GitLab CI, etc)
+
+-5+ years of experience with AWS services and cloud-native architecture patterns
+
+-3+ years of experience with cloud-native technologies and AWS services (ECS, Lambda, SQS, SNS, SageMaker, RDS, DynamoDB)
+
+-3+ years of experience with IAM policies, security groups, and network security
+
+-3+ years of experience with Infrastructure as Code (AWS CDK, Terraform, or CloudFormation)
+
+-3+ years of experience with containerization (Docker, Kubernetes, ECS) and container orchestration
+
+-3+ years of experience with Authority to Operate (ATO) processes and security documentation
+
+-Proven track record implementing security controls and compliance requirements (NIST 800-53, FedRAMP)
+
+-3+ years of experience with secrets management and security automation
+
+-Background in security scanning tools and DevSecOps practices (SonarQube, Snyk, etc)
+
+-DevOps: Monitoring (CloudWatch, Prometheus, etc), logging, and alerting
+
+
+
+Preferred Qualifications
+
+
+
+-3+ years of experience with disaster recovery
+
+-2+ years in TypeScript, Python (Or OOP), writing and reviewing code for enterprise scale applications
+
+-Container security and runtime protection knowledge
+
+-Security compliance automation and continuous monitoring
+
+-Database administration and optimization (RDS, DynamoDB, MongoDB)
+
+-Serverless architecture expertise (Lambda, API Gateway, etc)
+
+-Background in full-stack web development (React, Node.js)
+
+-Experience leading technical initiatives in large-scale environments
+
+-System design experience with focus on scalability and reliability
+
+-Knowledge of security best practices and compliance requirements
+
+
+
+Please let me know if you have any further questions!
+
+This AWS ProServe partner opportunity is sensitive and covered under NDA
