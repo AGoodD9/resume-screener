@@ -8,6 +8,11 @@ try:
 except ImportError:
     pdfplumber = None
 
+try:
+    import docx
+except ImportError:
+    docx = None
+
 
 def parse_resume(file_path: str) -> dict:
     """Parse a single resume file and return structured data.
@@ -25,11 +30,13 @@ def parse_resume(file_path: str) -> dict:
 
     if ext == ".pdf":
         text = _read_pdf(file_path)
+    elif ext == ".docx":
+        text = _read_docx(file_path)
     elif ext in (".txt", ".text", ".md"):
         with open(file_path, "r", encoding="utf-8", errors="replace") as f:
             text = f.read()
     else:
-        raise ValueError(f"Unsupported file type: {ext} (use .pdf or .txt)")
+        raise ValueError(f"Unsupported file type: {ext} (use .pdf, .docx, or .txt)")
 
     return {
         "file": os.path.basename(file_path),
@@ -65,6 +72,28 @@ def _read_pdf(file_path: str) -> str:
             if page_text:
                 text_parts.append(page_text)
     return "\n".join(text_parts)
+
+
+def parse_resume_text(text: str, label: str = "Pasted Resume") -> dict:
+    """Parse a resume from raw pasted text."""
+    return {
+        "file": label,
+        "name": _extract_name(text, label),
+        "email": _extract_email(text),
+        "phone": _extract_phone(text),
+        "text": text,
+    }
+
+
+def _read_docx(file_path: str) -> str:
+    """Extract text from a Word .docx file."""
+    if docx is None:
+        raise ImportError(
+            "python-docx is required for Word document support. "
+            "Install it with: pip install python-docx"
+        )
+    doc = docx.Document(file_path)
+    return "\n".join(para.text for para in doc.paragraphs if para.text.strip())
 
 
 def _extract_name(text: str, file_path: str) -> str:

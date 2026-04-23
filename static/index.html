@@ -546,10 +546,18 @@
           <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
         </svg>
         <p>Drop resume files here or click to browse</p>
-        <p class="hint">Supports PDF and TXT files</p>
-        <input type="file" id="resume-files" accept=".pdf,.txt,.text,.md" multiple>
+        <p class="hint">Supports PDF, Word (.docx), and TXT files</p>
+        <input type="file" id="resume-files" accept=".pdf,.docx,.txt,.text,.md" multiple>
       </div>
       <div class="file-list" id="resume-file-list"></div>
+      <div style="width:100%; height:1px; background:var(--border); margin:1rem 0;"></div>
+      <p style="font-size:0.8rem; color:var(--text-dim); margin-bottom:0.5rem;">Or paste resume text directly:</p>
+      <textarea id="resume-text-input" placeholder="Paste a resume here..." style="min-height:120px"></textarea>
+      <div style="margin-top:0.5rem; display:flex; gap:0.5rem; align-items:center;">
+        <button class="tab-btn" style="background:var(--surface2); color:var(--green); flex:none; padding:0.4rem 0.85rem; border-radius:6px;" onclick="addPastedResume()">+ Add Resume</button>
+        <span class="file-count" id="pasted-count" style="margin:0"></span>
+      </div>
+      <div class="file-list" id="pasted-resume-list"></div>
     </div>
   </div>
 
@@ -599,6 +607,7 @@ function esc(s) {
 
 let jobFile = null;
 let resumeFiles = [];
+let pastedResumes = [];
 
 // --- Tab switching ---
 function switchJobTab(tab) {
@@ -612,6 +621,35 @@ function switchJobTab(tab) {
     document.getElementById('job-upload').style.display = '';
     document.querySelectorAll('.tab-btn')[1].classList.add('active');
   }
+}
+
+function addPastedResume() {
+  const ta = document.getElementById('resume-text-input');
+  const text = ta.value.trim();
+  if (!text) return;
+  pastedResumes.push(text);
+  ta.value = '';
+  renderPastedList();
+}
+
+function removePasted(i) {
+  pastedResumes.splice(i, 1);
+  renderPastedList();
+}
+
+function renderPastedList() {
+  const el = document.getElementById('pasted-resume-list');
+  const countEl = document.getElementById('pasted-count');
+  if (pastedResumes.length === 0) {
+    el.innerHTML = '';
+    countEl.textContent = '';
+    return;
+  }
+  el.innerHTML = pastedResumes.map((t, i) => {
+    const preview = t.substring(0, 60).replace(/\n/g, ' ') + (t.length > 60 ? '...' : '');
+    return `<div class="file-item"><span><span class="check">&#10003;</span>${esc(preview)}</span><button class="remove" onclick="event.stopPropagation(); removePasted(${i})">remove</button></div>`;
+  }).join('');
+  countEl.textContent = pastedResumes.length + ' pasted resume(s) ready';
 }
 
 // --- File drop zones ---
@@ -678,8 +716,8 @@ async function runScreening() {
     errEl.innerHTML = '<div class="error-msg">Please provide a job posting (paste text or upload a file).</div>';
     return;
   }
-  if (resumeFiles.length === 0) {
-    errEl.innerHTML = '<div class="error-msg">Please upload at least one resume.</div>';
+  if (resumeFiles.length === 0 && pastedResumes.length === 0) {
+    errEl.innerHTML = '<div class="error-msg">Please upload or paste at least one resume.</div>';
     return;
   }
 
@@ -693,6 +731,9 @@ async function runScreening() {
   for (const f of resumeFiles) {
     formData.append('resumes', f);
   }
+  for (const text of pastedResumes) {
+    formData.append('resume_text', text);
+  }
 
   btn.disabled = true;
   btn.innerHTML = '<span class="spinner"></span>Screening...';
@@ -701,7 +742,7 @@ async function runScreening() {
     const resp = await fetch('/api/screen', { method: 'POST', body: formData });
 
     if (!resp.ok) {
-      errEl.innerHTML = `<div class="error-msg">Server error (${resp.status}). Check that all files are valid PDFs or text files.</div>`;
+      errEl.innerHTML = `<div class="error-msg">Server error (${resp.status}). Check that all files are valid PDFs, Word docs, or text files.</div>`;
       return;
     }
 

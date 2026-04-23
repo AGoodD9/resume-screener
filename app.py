@@ -8,7 +8,7 @@ import uuid
 from flask import Flask, request, jsonify, send_file, send_from_directory
 
 from screening.extractor import extract_requirements
-from screening.parser import parse_resumes
+from screening.parser import parse_resumes, parse_resume_text
 from screening.scorer import score_all_resumes
 from screening.reporter import save_top_contacts
 
@@ -61,12 +61,21 @@ def screen_resumes():
             resume.save(path)
             resume_paths.append(path)
 
-        if not resume_paths:
-            return jsonify({"error": "No resume files were uploaded."}), 400
+        has_pasted = any(t.strip() for t in request.form.getlist("resume_text"))
+        if not resume_paths and not has_pasted:
+            return jsonify({"error": "No resumes provided. Upload files or paste resume text."}), 400
 
         parsed = parse_resumes(resume_paths)
+
+        # Handle pasted resume text entries
+        pasted_resumes = request.form.getlist("resume_text")
+        for i, text in enumerate(pasted_resumes):
+            text = text.strip()
+            if text:
+                parsed.append(parse_resume_text(text, f"Pasted Resume {i + 1}"))
+
         if not parsed:
-            return jsonify({"error": "Could not parse any of the uploaded resumes."}), 400
+            return jsonify({"error": "No resumes were provided. Upload files or paste resume text."}), 400
 
         # --- Score ---
         results = score_all_resumes(parsed, requirements)
