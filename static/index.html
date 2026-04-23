@@ -469,11 +469,106 @@
     margin: 2rem 0;
   }
 
+  /* Saved Data Panels */
+  .saved-panel {
+    background: linear-gradient(180deg, var(--surface) 0%, var(--bg2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .saved-panel h2 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .saved-panel h2 .icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .saved-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.6rem 0.85rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin-bottom: 0.4rem;
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .saved-item:hover { border-color: var(--accent); }
+  .saved-item-info { flex: 1; min-width: 0; }
+  .saved-item-name { font-size: 0.85rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .saved-item-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 0.15rem; }
+  .saved-item-actions { display: flex; gap: 0.35rem; flex-shrink: 0; margin-left: 0.75rem; }
+  .saved-item-actions button {
+    background: none;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .saved-item-actions .btn-load:hover { background: var(--accent-glow); color: var(--accent-light); border-color: rgba(99,102,241,0.2); }
+  .saved-item-actions .btn-del:hover { background: var(--red-dim); color: var(--red); border-color: rgba(248,113,113,0.2); }
+  .save-row {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .save-row input {
+    flex: 1;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 0.45rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.8rem;
+  }
+  .save-row input:focus { outline: none; border-color: var(--accent); }
+  .save-row input::placeholder { color: var(--text-muted); }
+  .btn-save {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--accent-light);
+    padding: 0.45rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .btn-save:hover { background: var(--accent-glow); border-color: var(--accent); }
+  .empty-state { font-size: 0.8rem; color: var(--text-muted); text-align: center; padding: 1rem; }
+  .saved-panels-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
   @media (max-width: 768px) {
     .upload-section { grid-template-columns: 1fr; }
     .ranking-details { grid-template-columns: 1fr; }
     .steps { flex-direction: column; align-items: center; gap: 0.75rem; }
     .hero h1 { font-size: 1.5rem; }
+    .saved-panels-row { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -499,6 +594,39 @@
     <div class="step"><span class="step-num">1</span> Add job posting</div>
     <div class="step"><span class="step-num">2</span> Upload resumes</div>
     <div class="step"><span class="step-num">3</span> Review results</div>
+  </div>
+
+  <!-- Saved Data Panels -->
+  <div class="saved-panels-row">
+    <!-- Saved Jobs -->
+    <div class="saved-panel">
+      <h2>
+        <span class="icon" style="background:var(--accent-glow);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent-light)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+          </svg>
+        </span>
+        Saved Jobs
+      </h2>
+      <div class="save-row">
+        <input type="text" id="save-job-name" placeholder="Name this job posting...">
+        <button class="btn-save" onclick="saveJob()">Save Job</button>
+      </div>
+      <div id="saved-jobs-list"></div>
+    </div>
+
+    <!-- Screening History -->
+    <div class="saved-panel">
+      <h2>
+        <span class="icon" style="background:var(--green-dim);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+          </svg>
+        </span>
+        Screening History
+      </h2>
+      <div id="screening-history-list"></div>
+    </div>
   </div>
 
   <!-- Upload Section -->
@@ -609,6 +737,139 @@ function esc(s) {
 let jobFile = null;
 let resumeFiles = [];
 let pastedResumes = [];
+let lastScreeningData = null;
+
+// ============================================================
+// LOCAL STORAGE: Saved Jobs & Screening History
+// ============================================================
+
+function getSavedJobs() {
+  try { return JSON.parse(localStorage.getItem('rs_saved_jobs') || '[]'); } catch { return []; }
+}
+function setSavedJobs(jobs) {
+  localStorage.setItem('rs_saved_jobs', JSON.stringify(jobs));
+}
+function getHistory() {
+  try { return JSON.parse(localStorage.getItem('rs_history') || '[]'); } catch { return []; }
+}
+function setHistory(h) {
+  localStorage.setItem('rs_history', JSON.stringify(h));
+}
+
+function saveJob() {
+  const name = document.getElementById('save-job-name').value.trim();
+  const text = document.getElementById('job-text').value.trim();
+  if (!name) { alert('Please enter a name for this job.'); return; }
+  if (!text) { alert('Please paste job posting text first.'); return; }
+  const jobs = getSavedJobs();
+  const existing = jobs.findIndex(j => j.name === name);
+  const entry = { name: name, text: text, date: new Date().toISOString() };
+  if (existing >= 0) {
+    jobs[existing] = entry;
+  } else {
+    jobs.unshift(entry);
+  }
+  setSavedJobs(jobs);
+  document.getElementById('save-job-name').value = '';
+  renderSavedJobs();
+}
+
+function loadJob(i) {
+  const jobs = getSavedJobs();
+  if (!jobs[i]) return;
+  document.getElementById('job-text').value = jobs[i].text;
+  switchJobTab('paste');
+  document.getElementById('save-job-name').value = jobs[i].name;
+}
+
+function deleteJob(i) {
+  const jobs = getSavedJobs();
+  jobs.splice(i, 1);
+  setSavedJobs(jobs);
+  renderSavedJobs();
+}
+
+function renderSavedJobs() {
+  const el = document.getElementById('saved-jobs-list');
+  const jobs = getSavedJobs();
+  if (jobs.length === 0) {
+    el.innerHTML = '<div class="empty-state">No saved jobs yet. Paste a job posting and save it above.</div>';
+    return;
+  }
+  el.innerHTML = jobs.map((j, i) => {
+    const d = new Date(j.date);
+    const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    return '<div class="saved-item" onclick="loadJob(' + i + ')">' +
+      '<div class="saved-item-info"><div class="saved-item-name">' + esc(j.name) + '</div><div class="saved-item-meta">Saved ' + dateStr + '</div></div>' +
+      '<div class="saved-item-actions">' +
+        '<button class="btn-load" onclick="event.stopPropagation(); loadJob(' + i + ')">Load</button>' +
+        '<button class="btn-del" onclick="event.stopPropagation(); deleteJob(' + i + ')">Delete</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+function saveScreeningToHistory(data, jobName) {
+  const history = getHistory();
+  const candidateNames = data.matrix.map(r => r.name);
+  const entry = {
+    id: Date.now(),
+    jobName: jobName || 'Untitled Job',
+    date: new Date().toISOString(),
+    candidateCount: data.matrix.length,
+    candidateNames: candidateNames,
+    topScore: data.matrix.length > 0 ? data.matrix[0].total : 0,
+    data: data,
+  };
+  history.unshift(entry);
+  if (history.length > 20) history.length = 20;
+  setHistory(history);
+  renderHistory();
+}
+
+function loadHistory(i) {
+  const history = getHistory();
+  if (!history[i]) return;
+  lastScreeningData = history[i].data;
+  renderResults(lastScreeningData);
+  document.getElementById('results').style.display = 'block';
+  setTimeout(() => document.getElementById('results').scrollIntoView({ behavior: 'smooth' }), 100);
+}
+
+function deleteHistory(i) {
+  const history = getHistory();
+  history.splice(i, 1);
+  setHistory(history);
+  renderHistory();
+}
+
+function renderHistory() {
+  const el = document.getElementById('screening-history-list');
+  const history = getHistory();
+  if (history.length === 0) {
+    el.innerHTML = '<div class="empty-state">No screening history yet. Run a screening to save results automatically.</div>';
+    return;
+  }
+  el.innerHTML = history.map((h, i) => {
+    const d = new Date(h.date);
+    const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    const topNames = h.candidateNames.slice(0, 3).join(', ');
+    const more = h.candidateNames.length > 3 ? ' +' + (h.candidateNames.length - 3) + ' more' : '';
+    return '<div class="saved-item" onclick="loadHistory(' + i + ')">' +
+      '<div class="saved-item-info">' +
+        '<div class="saved-item-name">' + esc(h.jobName) + '</div>' +
+        '<div class="saved-item-meta">' + dateStr + ' &bull; ' + h.candidateCount + ' candidates &bull; Top: ' + h.topScore + '%</div>' +
+        '<div class="saved-item-meta">' + esc(topNames + more) + '</div>' +
+      '</div>' +
+      '<div class="saved-item-actions">' +
+        '<button class="btn-load" onclick="event.stopPropagation(); loadHistory(' + i + ')">View</button>' +
+        '<button class="btn-del" onclick="event.stopPropagation(); deleteHistory(' + i + ')">Delete</button>' +
+      '</div></div>';
+  }).join('');
+}
+
+// Initialize saved panels on load
+renderSavedJobs();
+renderHistory();
 
 // --- Tab switching ---
 function switchJobTab(tab) {
@@ -754,9 +1015,16 @@ async function runScreening() {
       return;
     }
 
+    lastScreeningData = data;
     renderResults(data);
     document.getElementById('results').style.display = 'block';
     setTimeout(() => document.getElementById('results').scrollIntoView({ behavior: 'smooth' }), 100);
+
+    // Auto-save to history
+    const jobName = document.getElementById('save-job-name').value.trim()
+      || document.getElementById('job-text').value.trim().substring(0, 60)
+      || 'Uploaded Job';
+    saveScreeningToHistory(data, jobName);
   } catch (e) {
     console.error('Screening error:', e);
     errEl.innerHTML = `<div class="error-msg">Something went wrong: ${esc(String(e.message || e))}</div>`;
