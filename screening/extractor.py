@@ -82,6 +82,65 @@ REQUIREMENT_LINE_PATTERNS = [
 ]
 
 
+# Clearance levels ranked from lowest to highest
+CLEARANCE_LEVELS = [
+    ("poly", "Polygraph"),
+    ("full scope polygraph", "Full Scope Polygraph"),
+    ("ci poly", "CI Polygraph"),
+    ("lifestyle poly", "Lifestyle Polygraph"),
+    ("ts/sci", "TS/SCI"),
+    ("ts / sci", "TS/SCI"),
+    ("top secret/sci", "TS/SCI"),
+    ("top secret / sci", "TS/SCI"),
+    ("sci", "TS/SCI"),
+    ("top secret", "Top Secret"),
+    ("ts ", "Top Secret"),
+    ("secret", "Secret"),
+    ("public trust", "Public Trust"),
+    ("naci", "Public Trust"),
+    ("moderate risk", "Public Trust"),
+    ("clearance", "Clearance Required (level unspecified)"),
+]
+
+
+def _extract_clearance(text: str) -> str | None:
+    """Extract the security clearance level required by the job posting.
+
+    Returns the highest clearance level found, or None if not mentioned.
+    """
+    text_lower = text.lower()
+
+    # Check from highest to lowest priority
+    has_poly = bool(re.search(r"polygraph|poly\b", text_lower))
+
+    if re.search(r"full\s*scope\s*poly", text_lower):
+        return "Full Scope Polygraph"
+    if re.search(r"lifestyle\s*poly", text_lower):
+        return "Lifestyle Polygraph"
+    if re.search(r"ci\s*poly", text_lower):
+        return "CI Polygraph"
+
+    has_tssci = bool(re.search(r"ts\s*/\s*sci|top\s*secret\s*/?\s*sci|\bsci\b", text_lower))
+    has_ts = bool(re.search(r"top\s*secret|\bts\b", text_lower))
+
+    if has_tssci and has_poly:
+        return "TS/SCI with Polygraph"
+    if has_tssci:
+        return "TS/SCI"
+    if has_ts and has_poly:
+        return "Top Secret with Polygraph"
+    if has_ts:
+        return "Top Secret"
+    if re.search(r"\bsecret\b", text_lower) and not re.search(r"top\s*secret", text_lower):
+        return "Secret"
+    if re.search(r"public\s*trust|naci|moderate\s*risk", text_lower):
+        return "Public Trust"
+    if re.search(r"clearance\s*required|active\s*clearance|security\s*clearance\s*required", text_lower):
+        return "Clearance Required (level unspecified)"
+
+    return None
+
+
 def read_job_posting(source: str) -> str:
     """Read a job posting from a file path or return the string as-is."""
     try:
@@ -122,6 +181,11 @@ def extract_requirements(text: str) -> dict[str, list[str]]:
                     matches.add(clean)
         if matches:
             requirements[category] = sorted(matches)
+
+    # Extract security clearance requirement
+    clearance = _extract_clearance(text)
+    if clearance:
+        requirements["Security Clearance"] = [clearance]
 
     # Also extract raw bullet-point requirements for context
     bullets = _extract_bullet_items(text)

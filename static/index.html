@@ -359,6 +359,7 @@
   tr:hover td { background: var(--surface2); }
   .score-cell { font-weight: 600; }
   .total-col { font-weight: 700; font-size: 0.9rem; }
+  td:has(span) { white-space: nowrap; }
 
   /* Ranking Cards */
   .ranking-section { margin-bottom: 1.5rem; }
@@ -780,11 +781,16 @@ function renderResults(data) {
 
   // Matrix
   const cats = data.categories;
+  const hasClearance = data.matrix.some(r => r.clearance);
   let tableHtml = '<table><thead><tr><th>#</th><th>Applicant</th>';
+  if (hasClearance) tableHtml += '<th>Clearance</th>';
   for (const c of cats) tableHtml += `<th>${esc(c)}</th>`;
   tableHtml += '<th>Total</th></tr></thead><tbody>';
   for (const row of data.matrix) {
     tableHtml += `<tr><td>${row.rank}</td><td>${esc(row.name)}</td>`;
+    if (hasClearance) {
+      tableHtml += `<td>${clearanceBadge(row.clearance)}</td>`;
+    }
     for (const c of cats) {
       const s = row.categories[c] ? row.categories[c].score : 0;
       tableHtml += `<td class="score-cell" style="color:${scoreColor(s)}">${s}%</td>`;
@@ -819,17 +825,48 @@ function rankingCard(a, isBottom) {
   if (a.email) contact.push(a.email);
   if (a.phone) contact.push(a.phone);
 
+  var clearanceHtml = '';
+  if (a.clearance) {
+    clearanceHtml = '<div style="margin-bottom:1rem;">' + clearanceBadgeDetail(a.clearance) + '</div>';
+  }
+
   return '<div class="ranking-card ' + (isBottom ? 'bottom' : '') + '">' +
     '<div class="ranking-header">' +
       '<h3>' + esc(a.name) + '</h3>' +
       '<span class="ranking-badge ' + badgeClass + '">' + a.score + '%</span>' +
     '</div>' +
+    clearanceHtml +
     '<div class="ranking-details">' +
       '<div class="detail-group"><h4>Strengths</h4><ul>' + (strengths || '<li>None above 60%</li>') + '</ul></div>' +
       '<div class="detail-group gaps"><h4>Gaps</h4><ul>' + (gaps || '<li>None below 40%</li>') + '</ul></div>' +
     '</div>' +
     '<div class="explanation">' + esc(a.explanation) + '</div>' +
     (contact.length ? '<div class="contact-info">Contact: ' + contact.map(esc).join(' | ') + '</div>' : '') +
+  '</div>';
+}
+
+function clearanceBadge(cl) {
+  if (!cl) return '<span style="color:var(--text-muted)">N/A</span>';
+  var s = cl.status;
+  if (s === 'met') return '<span style="color:var(--green); font-weight:600; font-size:0.75rem;">&#10003; ' + esc(cl.found) + '</span>';
+  if (s === 'needs_verification') return '<span style="color:var(--yellow); font-weight:600; font-size:0.75rem;">&#9888; Not Listed</span>';
+  return '<span style="color:var(--red); font-weight:600; font-size:0.75rem;">&#10007; ' + esc(cl.found || 'None') + '</span>';
+}
+
+function clearanceBadgeDetail(cl) {
+  if (!cl) return '';
+  var color, icon, label;
+  if (cl.status === 'met') {
+    color = 'var(--green)'; icon = '&#10003;'; label = 'CLEARANCE MET';
+  } else if (cl.status === 'needs_verification') {
+    color = 'var(--yellow)'; icon = '&#9888;'; label = 'CLEARANCE — NEEDS VERIFICATION';
+  } else {
+    color = 'var(--red)'; icon = '&#10007;'; label = 'CLEARANCE — INSUFFICIENT';
+  }
+  var bgColor = cl.status === 'met' ? 'var(--green-dim)' : cl.status === 'needs_verification' ? 'var(--yellow-dim)' : 'var(--red-dim)';
+  return '<div style="background:' + bgColor + '; border:1px solid ' + color + '; border-radius:10px; padding:0.75rem 1rem;">' +
+    '<div style="font-size:0.7rem; font-weight:700; letter-spacing:0.04em; color:' + color + '; margin-bottom:0.3rem;">' + icon + ' ' + label + '</div>' +
+    '<div style="font-size:0.8rem; color:var(--text-dim);">' + esc(cl.note) + '</div>' +
   '</div>';
 }
 

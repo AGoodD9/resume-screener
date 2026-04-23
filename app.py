@@ -97,6 +97,7 @@ def screen_resumes():
                 "phone": r["applicant"]["phone"],
                 "total": r["total_score"],
                 "categories": {},
+                "clearance": r.get("clearance"),
             }
             for cat in categories:
                 if cat in r["scores"]:
@@ -191,6 +192,7 @@ def _build_summaries(results: list[dict], is_top: bool) -> list[dict]:
             "strengths": strengths,
             "gaps": gaps,
             "explanation": explanation,
+            "clearance": r.get("clearance"),
         })
 
     return summaries

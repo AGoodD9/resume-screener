@@ -18,9 +18,14 @@ def score_resume(resume: dict, requirements: dict[str, list[str]]) -> dict:
     total_earned = 0.0
     total_possible = 0.0
 
+    clearance_result = None
+
     for category, items in requirements.items():
+        if category == "Security Clearance":
+            clearance_result = _check_clearance(text_lower, items[0])
+            continue
         # "Specific Requirements" (raw bullet items) scored differently
-        if category == "Specific Requirements":
+        elif category == "Specific Requirements":
             result = _score_bullet_requirements(text_lower, items)
         else:
             result = _score_keyword_list(text_lower, items, category)
@@ -31,11 +36,16 @@ def score_resume(resume: dict, requirements: dict[str, list[str]]) -> dict:
 
     overall = (total_earned / total_possible * 100) if total_possible > 0 else 0.0
 
-    return {
+    output = {
         "applicant": resume,
         "scores": category_scores,
         "total_score": round(overall, 1),
     }
+
+    if clearance_result:
+        output["clearance"] = clearance_result
+
+    return output
 
 
 def score_all_resumes(
@@ -147,3 +157,85 @@ def _check_experience_match(text: str, requirement: str) -> bool:
         return total >= required_years
 
     return False
+
+
+# Clearance hierarchy — index represents level (higher = more restrictive)
+_CLEARANCE_RANK = {
+    "public trust": 1,
+    "secret": 2,
+    "top secret": 3,
+    "ts/sci": 4,
+    "top secret with polygraph": 5,
+    "ts/sci with polygraph": 6,
+    "ci polygraph": 6,
+    "lifestyle polygraph": 7,
+    "full scope polygraph": 7,
+}
+
+
+def _detect_resume_clearance(text: str) -> str | None:
+    """Detect what clearance level a resume mentions, if any."""
+    if re.search(r"full\s*scope\s*poly", text):
+        return "Full Scope Polygraph"
+    if re.search(r"lifestyle\s*poly", text):
+        return "Lifestyle Polygraph"
+    if re.search(r"ci\s*poly", text):
+        return "CI Polygraph"
+
+    has_poly = bool(re.search(r"polygraph|poly\b", text))
+    has_tssci = bool(re.search(r"ts\s*/\s*sci|top\s*secret\s*/?\s*sci|\bsci\b", text))
+    has_ts = bool(re.search(r"top\s*secret|\bts\b", text))
+
+    if has_tssci and has_poly:
+        return "TS/SCI with Polygraph"
+    if has_tssci:
+        return "TS/SCI"
+    if has_ts and has_poly:
+        return "Top Secret with Polygraph"
+    if has_ts:
+        return "Top Secret"
+    if re.search(r"\bsecret\b", text) and not re.search(r"top\s*secret", text):
+        return "Secret"
+    if re.search(r"public\s*trust|naci", text):
+        return "Public Trust"
+    if re.search(r"clearance", text):
+        return "Clearance Mentioned (level unclear)"
+    return None
+
+
+def _check_clearance(text: str, required: str) -> dict:
+    """Check a resume's clearance against the job requirement.
+
+    Returns a dict with:
+      - required: the clearance the job needs
+      - found: what the resume mentions (or None)
+      - status: "met", "needs_verification", or "insufficient"
+      - note: human-readable explanation
+    """
+    found = _detect_resume_clearance(text)
+
+    if found is None:
+        return {
+            "required": required,
+            "found": None,
+            "status": "needs_verification",
+            "note": f"Resume does not mention any clearance. Job requires {required}. Verify with candidate.",
+        }
+
+    req_rank = _CLEARANCE_RANK.get(required.lower(), 0)
+    found_rank = _CLEARANCE_RANK.get(found.lower(), 0)
+
+    if found_rank >= req_rank:
+        return {
+            "required": required,
+            "found": found,
+            "status": "met",
+            "note": f"Candidate has {found}, which meets the {required} requirement.",
+        }
+    else:
+        return {
+            "required": required,
+            "found": found,
+            "status": "insufficient",
+            "note": f"Candidate lists {found}, but job requires {required}. Verify if candidate holds higher clearance.",
+        }
